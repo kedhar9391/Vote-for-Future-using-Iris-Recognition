@@ -1,0 +1,170 @@
+{% extends "users/base.html" %}
+{% block title %} Register Page {% endblock title%}
+{% block content %}
+<script
+src="https://code.jquery.com/jquery-3.2.1.min.js"
+integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4="
+crossorigin="anonymous"
+></script>
+    <div class="form-content my-3 p-3" >
+		<div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-7" style="background: transparent;">
+                    <div class="card shadow-lg border-0 rounded-lg mt-0 mb-5" style="background-color: rgb(0, 204, 255);">
+                        <div class="card-header justify-content-center" >
+                        	<h3 class="font-weight-light my-4 text-center">Create Voter</h3>
+                        </div>
+                        <div class="card-body">
+                            {{ form.non_field_errors }}
+                            <form id="register-form" method="POST" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                {% if form.errors %}
+                                    <div class="alert alert-danger alert-dismissible" role="alert">
+                                        <div id="form_errors">
+                                            {% for key, value in form.errors.items %}
+                                                <strong>{{ value }}</strong>
+                                            {% endfor %}
+                                        </div>
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                {% endif %}
+                                <div class="form-row">
+                                    <div class="col-md-6 col-12">
+                                        <div class="form-group">
+                                            <label class="small mb-1">Full Name</label>
+                                            {{ form.votername }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-12">
+		                                <div class="form-group">
+		                                	<label class="small mb-1">Email</label>
+		                                    {{ form.email }}
+		                                </div>
+		                            </div>                                   
+                                </div>
+                                <div class="form-row">
+                                    <div class="col-md-6 col-12">
+                                        <div class="form-group">
+                                            <label class="small mb-1">Age</label>
+                                            {{ form.age }}
+                                        </div>
+                                    </div>                                                                    
+                                </div>
+                                <div class="form-row">
+                                    <div class="col-md-12 col-12">
+                                        <div class="form-group">
+                                            <label class="small mb-1">Gender</label>
+                                            {{ form.gender }}
+                                        </div>
+                                    </div>                                                                    
+                                </div>
+                                <div class="form-row">
+                                    <div class="col-md-6 col-12">
+                                        <div class="form-group">
+                                            <label class="small mb-1">State</label>
+                                            <div>{{ form.state }}</div>
+                                            
+                                        </div>
+                                    </div>                    
+                                    <div class="col-md-6 col-12 w-100">
+                                        <div class="form-group">
+                                            <label class="small mb-1" style="width: 100%">City</label>
+                                            <div>{{ form.city }}</div>
+                                            
+                                        </div>
+                                    </div>                                                             
+                                </div>                                
+                                <div class="form-row">
+
+                                    {% comment %}<div class="form-row">
+                                        <div class="col-md-12 col-12">
+                                            <div class="form-group">
+                                                <label class="small mb-1">Face Image</label>
+                                                {{ form.face_image }}
+                                            </div>
+                                        </div>                                                                    
+                                    </div>{% endcomment %}
+
+                                    <!-- Webcam capture section -->
+                                    <div class="col-md-12 mb-3">
+                                        <label class="small mb-1 d-block"><strong>Capture Your Face</strong></label>
+                                        <video id="video" width="280" height="210" autoplay playsinline
+                                               style="border-radius:8px; border:2px solid #007bff; background:#000; display:block; margin-bottom:8px;"></video>
+                                        <canvas id="canvas" width="280" height="210" style="display:none;"></canvas>
+                                        <button type="button" id="capture-btn" class="btn btn-secondary btn-sm mb-2">
+                                            📷 Capture Face
+                                        </button>
+                                        <div id="capture-preview" style="display:none; margin-bottom:8px;">
+                                            <img id="captured-img" src="" width="140" style="border-radius:6px; border:2px solid #28a745;" alt="Captured">
+                                            <p class="text-success mt-1"><small><strong>✓ Face captured!</strong></small></p>
+                                        </div>
+                                        <input type="hidden" name="face_data" id="face_data">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <button type="submit" id="submit-btn" class="col-md-12 btn btn-dark" disabled>
+                                            Submit Face with Voter Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="card-footer text-center">
+                            <div class="small">
+                                {% comment %} <a href="{% url 'login' %}">Have an account? Go to Sign in</a> {% endcomment %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+	</div>
+    <script>
+        // --- Webcam capture ---
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('capture-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const faceDataInput = document.getElementById('face_data');
+        const capturedImg = document.getElementById('captured-img');
+        const capturePreview = document.getElementById('capture-preview');
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => {
+                captureBtn.disabled = true;
+                captureBtn.textContent = '❌ Camera not accessible';
+                // Allow submit even without face if camera fails
+                submitBtn.disabled = false;
+                console.error('Camera error:', err);
+            });
+
+        captureBtn.addEventListener('click', function () {
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+            faceDataInput.value = dataURL;
+            capturedImg.src = dataURL;
+            capturePreview.style.display = 'block';
+            submitBtn.disabled = false;
+            captureBtn.textContent = '🔄 Recapture';
+        });
+
+        // --- AJAX city loading ---
+        $(document).ready(function() {
+            $("#id_state").change(function () {
+                var url = "{% url 'ajax_load_cities' %}";
+                var stateName = $(this).val();
+                $.ajax({
+                    url: url,
+                    data: { 'state': stateName },
+                    success: function (data) {
+                        $("#id_city").html(data);
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock content %}

@@ -1,0 +1,79 @@
+{% extends "users/base.html" %}
+{% block title %} Login Page {% endblock title%}
+{% block content %}
+    <div class="form-content my-3 p-3">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-5">
+                    <div class="card shadow-lg border-0 rounded-lg mt-0 mb-3" style="background-color: rgb(0, 204, 255);">
+                        <div class="card-header justify-content-center">
+                          <h3 class="font-weight-light my-1 text-center">Sign In</h3>
+                        </div>
+                        {% if form.errors %}
+                            <div class="alert alert-danger alert-dismissible" role="alert">
+                                <div id="form_errors">
+                                    {% for key, value in form.errors.items %}
+                                        <strong>{{ value }}</strong>
+                                    {% endfor %}
+                                </div>
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <form method="POST" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <div class="form-row">
+                                    <div class="col-md-10 offset-md-1">
+                                        
+                                        <div class="form-row">
+                                            <div class="col-md-6 col-12">
+                                                <div class="form-group">
+                                                    <label class="small mb-1">Full Name</label>
+                                                    {{ form.votername }}
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="col-md-12 col-12">
+                                                <div class="form-group">
+                                                    <label class="small mb-1">Iris Image</label>
+                                                    {{ form.iris_image }}
+                                                </div>
+                                            </div> 
+
+                                            <div class="col-md-12">
+                                                <div class="form-group mt-0 mb-1 text-center">
+                                                  <button type="button" class="btn btn-primary" id="iris-recognition">
+                                                    <img src="data:image/jpeg;base64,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" alt="iris-recognition" width="20" height="20">
+                                                    Iris Recognition
+                                                  </button>
+
+                                                  <script>
+                                                    document.getElementById("iris-recognition").addEventListener("click", function() {
+                                                        window.location.href = "{% url 'vote_casting' %}";
+                                                    });
+                                                  </script>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </form>
+                        </div>
+
+                        {% comment %} <p class="text-center mt-5"><strong>OR</strong></p> {% endcomment %}
+
+                        <div class="card-footer text-center">
+                            <div class="small">
+                                <h5><a href="{% url 'register_with_iris' %}"><i>Register To Vote</i></a></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+     </div>
+    
+{% endblock content %}

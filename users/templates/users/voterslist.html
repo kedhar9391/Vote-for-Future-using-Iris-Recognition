@@ -1,0 +1,45 @@
+{% extends "users/base.html" %} {% block title %} Home Page {% endblock title%}
+{% block content %}
+<div class="jumbotron">
+  <table class="w-100 text-center border">
+    <thead>
+      <tr class="border bg-info">
+        <th>Voter ID</th>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Age</th>
+        <th>Gender</th>
+        <th>State</th>
+        <th>City</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for registration in registrations %}
+      <tr class="border">
+        <td class="py-2">{{ registration.voterid }}</td>
+        <td class="py-2">{{ registration.votername }}</td>
+        <td class="py-2">{{ registration.email }}</td>
+        <td class="py-2">{{ registration.age }}</td>
+        <td class="py-2">
+          {% if registration.gender == 'M' %}
+            Male
+          {% elif registration.gender == 'F' %}
+            Female
+          {% elif registration.gender == 'O' %}
+            Others
+          {% endif %}
+          {% comment %} {{registration.gender}} {% endcomment %}
+        </td>
+        <td class="py-2">{{ registration.state }}</td>
+        <td class="py-2">{{ registration.city }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8">No voter registrations found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock content %}

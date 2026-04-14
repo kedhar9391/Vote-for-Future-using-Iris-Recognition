@@ -1,0 +1,31 @@
+{% extends "users/base.html" %}
+{% block title %} Home Page {% endblock title%}
+{% block content %}
+<body>
+    <div class="jumbotron" style = "background-color: rgb(240, 239, 175);">
+        <h1 class="display-4" style="text-align: center; font-size: 100px;"> <strong><span style="color: orange;">Vote</span><span style="color: white;">For</span><span style="color: rgb(17, 244, 17);">Future</span></strong></h1>
+        <p class="lead" style="text-align: justify;">
+            Voting through online platforms has revolutionized the way people participate in democratic processes. <br>
+            The convenience and accessibility of online voting make it an attractive option for many people, particularly those who have difficulty accessing physical polling stations or who live far away from them.
+        </p> 
+        <p class="lead" style="text-align: justify;">
+            Online voting is a secure and convenient way to participate in elections. It eliminates the need to travel to a physical polling station and wait in long lines to cast your vote. Instead, you can log in to the online voting platform from the comfort of your own home, at any time during the election period. This makes it much easier for people with busy schedules or mobility issues to participate in the democratic process.
+        </p>
+        <p><h3 style="text-decoration-color: rgb(207, 32, 231)"><b><span style="text-align: center">"Your vote can change the world"</span></b></h3></p>
+        {% comment %} <hr class="my-4"> {% endcomment %}
+        <p class="lead">
+            {% if user.is_authenticated %}
+            <div class="text-center">
+                <a class="btn btn-primary btn-lg mt-5" href="{% url 'logout' %}" role="button">Logout</a>
+            </div>
+            {% else %}
+            <div class="text-center">
+                <a class="btn btn-primary btn-lg mt-5" href="{% url 'login' %}" role="button">Sign in</a>
+            </div>
+            {% endif %}
+        </p>
+    </div>
+</body>
+    
+
+{% endblock content %}

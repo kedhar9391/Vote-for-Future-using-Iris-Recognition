@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+    integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous" />
+
+  <!--Font awesome icons -->
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css"
+    integrity="sha384-oS3vJWv+0UjzBfQzYUhtDYW+Pj2yciDJxpsK1OYPAYjqT085Qq/1cq5FLXAZQ7Ay" crossorigin="anonymous" />
+
+  {% comment %} Bootstrap icons {% endcomment %}
+
+
+
+  <title>{% block title %} {% endblock %}</title>
+</head>
+
+<body style="background: #0edff6 right url('/../../media/profile_images/vote_india.jpeg') repeat;">
+
+  <div class="container p-3 my-3">
+    <div class="row">
+      <div class="col-md-12">
+        <nav class="navbar navbar-expand-md navbar-light" style="background-color: #2df3bb">
+          <a href="/" class="navbar-brand">Home</a>
+          <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav ml-auto">
+              {% if user.is_authenticated %}
+              {% if user.is_staff %}
+              {# ── Admin / Staff only links ── #}
+              <a href="{% url 'voterslist' %}" class="nav-item nav-link">Voters List</a>
+              <a href="{% url 'users-register' %}" class="nav-item nav-link">Register Voter</a>
+              <a href="{% url 'register_with_iris' %}" class="nav-item nav-link">Register with Iris</a>
+              <a href="{% url 'register_with_face' %}" class="nav-item nav-link">Register with Face</a>
+              <a href="/admin/" class="nav-item nav-link">Admin Panel</a>
+              <a href="/admin/users/vote/" class="nav-item nav-link" style="font-weight:600; color:#0a5c36;">Vote
+                Records</a>
+              {% else %}
+              {# ── Regular voter links ── #}
+              <a href="{% url 'voter-profile' %}" class="nav-item nav-link">My Profile</a>
+              <a href="{% url 'vote_casting' %}" class="nav-item nav-link">Cast Vote</a>
+              {% endif %}
+              <a href="{% url 'logout' %}" class="nav-item nav-link">Logout</a>
+              {% else %}
+              {# ── Not logged in ── #}
+              <a href="{% url 'users_signin' %}" class="nav-item nav-link">Sign in</a>
+              <a href="{% url 'users-register' %}" class="nav-item nav-link">Sign up</a>
+              {% endif %}
+            </div>
+          </div>
+        </nav>
+        <!--Any flash messages pop up in any page because this is the base template-->
+        {% if messages %}
+        <div class="alert alert-dismissible" role="alert">
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        {% endif %} {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+
+  <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+  <script src="https://code.jquery.com/jquery-3.2.1.min.js"
+    integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+    integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+    crossorigin="anonymous"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+    integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+    crossorigin="anonymous"></script>
+
+  <!-- A plugin for password show/hide  -->
+  <script src="https://unpkg.com/bootstrap-show-password@1.2.1/dist/bootstrap-show-password.min.js"></script>
+</body>
+
+</html>

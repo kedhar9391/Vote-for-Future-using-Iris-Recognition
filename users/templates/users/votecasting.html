@@ -1,0 +1,58 @@
+{% extends "users/base.html" %}
+{% block title %} Register Page {% endblock title%}
+{% block content %}
+<script
+src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+crossorigin="anonymous"
+></script>
+    <div class="form-content my-3 p-3" >
+		<div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-7" style="background: transparent;">
+                    <div class="card shadow-lg border-0 rounded-lg mt-0 mb-5" style="background-color: rgb(0, 204, 255);">
+                        <body>
+                            <div class="p-3">
+                                <h3 style="text-align: center;"><b>Vote Here!</b></h3>
+                            <form method="post" action="{% url 'vote_casting' %}">
+                                {% csrf_token %}
+                                <label for="party_a"><h5>Party A:</h5>
+                                <input type="radio" name="party" value="Party A" id="party_a"></label><br><br>
+                        
+                                <label for="party_b"><h5>Party B:</h5>
+                                <input type="radio" name="party" value="Party B" id="party_b"></label><br><br>
+                        
+                                <label for="party_c"><h5>Party C:</h5>
+                                <input type="radio" name="party" value="Party C" id="party_c"></label><br><br>
+                                <input type="submit" value="Submit">
+                            </form>
+                            {% if messages %}
+                            <ul class="messages">
+                            {% for message in messages %}
+                            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+                            {% endfor %}
+                            </ul>
+                            {% endif %}
+                            </div>
+                        </body>
+                    </div>
+                </div>
+            </div>
+        </div>
+	</div>
+    <script>
+        document.addEventListener("keydown", function(event) {
+            if (event.keyCode === 65) {
+                document.getElementById("party-a").checked = true;
+                document.getElementById("vote-form").submit();
+            } else if (event.keyCode === 66) {
+                document.getElementById("party-b").checked = true;
+                document.getElementById("vote-form").submit();
+            } else if (event.keyCode === 67) {
+                document.getElementById("party-c").checked = true;
+                document.getElementById("vote-form").submit();
+            }
+        });
+    </script>
+    
+{% endblock content %}

@@ -1,0 +1,290 @@
+{% extends "users/base.html" %}
+{% block title %}My Profile – {{ user.username }}{% endblock %}
+
+{% block content %}
+<style>
+  /* ── Page Layout ───────────────────────────────────────── */
+  .vp-wrapper {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  /* ── Card ──────────────────────────────────────────────── */
+  .vp-card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    width: 100%;
+    max-width: 680px;
+    overflow: hidden;
+  }
+
+  /* ── Header banner ─────────────────────────────────────── */
+  .vp-header {
+    background: linear-gradient(135deg, #0a5c36 0%, #17a96b 60%, #2df3bb 100%);
+    padding: 2.5rem 2rem 3.5rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .vp-avatar {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    font-size: 3rem;
+    line-height: 110px;
+    background: #fff;
+    display: inline-block;
+    text-align: center;
+  }
+
+  .vp-username {
+    color: #fff;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0.75rem 0 0.2rem;
+    letter-spacing: 0.5px;
+  }
+
+  .vp-email {
+    color: rgba(255,255,255,0.85);
+    font-size: 0.95rem;
+  }
+
+  /* vote badge on header */
+  .vp-voted-badge {
+    display: inline-block;
+    margin-top: 0.6rem;
+    padding: 0.3rem 1rem;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .vp-voted-badge.yes  { background: #d4edda; color: #155724; }
+  .vp-voted-badge.no   { background: #fff3cd; color: #856404; }
+
+  /* ── Body ──────────────────────────────────────────────── */
+  .vp-body {
+    padding: 2rem 2.5rem 2.5rem;
+  }
+
+  .vp-section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #6c757d;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 0.4rem;
+  }
+
+  .vp-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 2rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .vp-field label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 0.2rem;
+  }
+
+  .vp-field span {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #212529;
+  }
+
+  /* ── Vote status block ─────────────────────────────────── */
+  .vp-vote-status {
+    border-radius: 12px;
+    padding: 1rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .vp-vote-status.voted     { background: #d4edda; }
+  .vp-vote-status.not-voted { background: #fff3cd; }
+
+  .vp-vote-icon { font-size: 2rem; }
+
+  .vp-vote-text strong {
+    display: block;
+    font-size: 1rem;
+    color: #212529;
+  }
+  .vp-vote-text small {
+    color: #6c757d;
+    font-size: 0.85rem;
+  }
+
+  /* ── Action buttons ─────────────────────────────────────── */
+  .vp-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-vp-primary {
+    flex: 1;
+    min-width: 140px;
+    background: linear-gradient(135deg, #0a5c36, #17a96b);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: center;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-vp-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(10,92,54,0.35);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .btn-vp-outline {
+    flex: 1;
+    min-width: 140px;
+    background: transparent;
+    color: #0a5c36;
+    border: 2px solid #0a5c36;
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .btn-vp-outline:hover {
+    background: #0a5c36;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  @media(max-width: 480px) {
+    .vp-info-grid { grid-template-columns: 1fr; }
+    .vp-body { padding: 1.5rem; }
+  }
+</style>
+
+<div class="vp-wrapper">
+  <div class="vp-card">
+
+    <!-- ── Header ── -->
+    <div class="vp-header">
+      <!-- avatar: use profile picture if exists, else initials -->
+      {% if user.profile.avatar %}
+        <img class="vp-avatar" src="{{ user.profile.avatar.url }}" alt="Profile Picture">
+      {% else %}
+        <div class="vp-avatar">👤</div>
+      {% endif %}
+
+      <div class="vp-username">{{ user.username }}</div>
+      <div class="vp-email">{{ user.email }}</div>
+
+      {% if voter %}
+        {% if has_voted %}
+          <span class="vp-voted-badge yes">✅ Vote Cast</span>
+        {% else %}
+          <span class="vp-voted-badge no">⏳ Not Yet Voted</span>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <!-- ── Body ── -->
+    <div class="vp-body">
+
+      <!-- Personal Details -->
+      <div class="vp-section-title">Personal Details</div>
+      {% if voter %}
+      <div class="vp-info-grid">
+        <div class="vp-field">
+          <label>Full Name</label>
+          <span>{{ voter.votername }}</span>
+        </div>
+        <div class="vp-field">
+          <label>Email</label>
+          <span>{{ voter.email }}</span>
+        </div>
+        <div class="vp-field">
+          <label>Age</label>
+          <span>{{ voter.age }}</span>
+        </div>
+        <div class="vp-field">
+          <label>Gender</label>
+          <span>{{ voter.gender|capfirst }}</span>
+        </div>
+        <div class="vp-field">
+          <label>State</label>
+          <span>{{ voter.state }}</span>
+        </div>
+        <div class="vp-field">
+          <label>City</label>
+          <span>{{ voter.city }}</span>
+        </div>
+        <div class="vp-field">
+          <label>Voter ID</label>
+          <span style="font-family:monospace; font-weight:700;">{{ voter.voterid }}</span>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-muted">No voter registration record found for your account.</p>
+      {% endif %}
+
+      <!-- Voting Status -->
+      <div class="vp-section-title">Voting Status</div>
+      {% if voter %}
+        {% if has_voted %}
+          <div class="vp-vote-status voted">
+            <span class="vp-vote-icon">🗳️</span>
+            <div class="vp-vote-text">
+              <strong>You have already cast your vote.</strong>
+              <small>Thank you for participating in the election!</small>
+            </div>
+          </div>
+        {% else %}
+          <div class="vp-vote-status not-voted">
+            <span class="vp-vote-icon">⏳</span>
+            <div class="vp-vote-text">
+              <strong>You have not voted yet.</strong>
+              <small>Cast your vote before the deadline.</small>
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      <!-- Action Buttons -->
+      <div class="vp-actions">
+        {% if voter and not has_voted %}
+          <a href="{% url 'vote_casting' %}" class="btn-vp-primary">🗳️ Cast My Vote</a>
+        {% endif %}
+        <a href="{% url 'password_change' %}" class="btn-vp-outline">🔑 Change Password</a>
+        <a href="{% url 'logout' %}" class="btn-vp-outline">🚪 Logout</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock content %}

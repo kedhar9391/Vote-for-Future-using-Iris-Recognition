@@ -1,0 +1,98 @@
+{% extends "users/base.html" %}
+{% block title %}Face Login{% endblock title %}
+{% block content %}
+<div class="form-content my-3 p-3">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card shadow-lg border-0 rounded-lg mt-0 mb-3" style="background-color: rgb(0, 204, 255);">
+                    <div class="card-header justify-content-center">
+                        <h3 class="font-weight-light my-1 text-center">Face Recognition Login</h3>
+                    </div>
+
+                    {% if messages %}
+                    <div class="px-3 pt-3">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        <!-- Live webcam preview -->
+                        <div class="text-center mb-3">
+                            <video id="video" width="320" height="240" autoplay playsinline
+                                   style="border-radius:8px; border:2px solid #007bff; background:#000;"></video>
+                            <br>
+                            <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+                        </div>
+
+                        <form method="POST" id="face-login-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="face_data" id="face_data">
+
+                            <div class="text-center">
+                                <button type="button" id="capture-btn" class="btn btn-secondary mb-2">
+                                    📷 Capture My Face
+                                </button>
+                                <div id="capture-preview" class="mb-2" style="display:none;">
+                                    <img id="captured-img" src="" width="160" style="border-radius:6px; border:2px solid #28a745;" alt="Captured face">
+                                    <p class="text-success mt-1"><strong>✓ Face captured!</strong></p>
+                                </div>
+                                <button type="submit" id="login-btn" class="btn btn-primary btn-block" disabled>
+                                    🔐 Login with Face
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-footer text-center">
+                        <div class="small">
+                            <h5><a href="{% url 'register_with_face' %}"><i>Register To Vote</i></a></h5>
+                            <a href="{% url 'users_signin' %}">Login with Password instead</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('capture-btn');
+    const loginBtn = document.getElementById('login-btn');
+    const faceDataInput = document.getElementById('face_data');
+    const capturedImg = document.getElementById('captured-img');
+    const capturePreview = document.getElementById('capture-preview');
+
+    // Start webcam stream
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => {
+            captureBtn.disabled = true;
+            captureBtn.textContent = '❌ Camera not accessible';
+            console.error('Camera error:', err);
+        });
+
+    // Capture snapshot from video feed
+    captureBtn.addEventListener('click', function () {
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+        faceDataInput.value = dataURL;
+
+        // Show preview of captured image
+        capturedImg.src = dataURL;
+        capturePreview.style.display = 'block';
+        loginBtn.disabled = false;
+        captureBtn.textContent = '🔄 Recapture';
+    });
+</script>
+{% endblock content %}
